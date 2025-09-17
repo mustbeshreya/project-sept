@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Birthday Surprise 🎞️💌</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --cream:#f4e9dd;
+    --brown:#6b4534;
+    --accent:#a17c6b;
+    --dark:#2f231f;
+    --muted:#cdb79b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Special Elite", "Courier New", monospace;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(0,0,0,0.03), transparent 10%),
+      linear-gradient(180deg,#fbf5ee 0%, #f3e9db 100%);
+    color:var(--dark);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+
+  .wrap{ width:100%; max-width:980px; }
+
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.75));
+    border-radius:14px;
+    padding:18px;
+    box-shadow:0 12px 40px rgba(19,10,6,0.12);
+    border:1px solid rgba(0,0,0,0.06);
+  }
+
+  header{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;}
+  h1{ margin:0; font-size:20px; color:var(--brown) }
+  .small{ color:var(--muted); font-size:13px; margin:6px 0 12px }
+
+  /* countdown */
+  #countdownBox{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:18px; border-radius:10px; background: linear-gradient(90deg, rgba(161,124,107,0.06), rgba(214,145,120,0.03)); }
+  #countdown{ font-size:28px; color:var(--accent); font-weight:700; background:rgba(255,255,255,0.6); padding:10px 16px; border-radius:8px; border:1px solid rgba(0,0,0,0.04) }
+
+  #happy{ display:none; text-align:center }
+  #unlockBtn{
+    margin-top:8px; background:var(--brown); color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700;
+  }
+
+  /* film roll area */
+  #puzzleArea{ display:none; margin-top:16px; padding:16px; background:linear-gradient(180deg,rgba(0,0,0,0.01),rgba(0,0,0,0.02)); border-radius:12px }
+  .film-wrap{
+    display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap;
+  }
+
+  /* film frame (left sprockets + right sprockets) */
+  .film-frame{
+    background:var(--dark);
+    padding:14px;
+    border-radius:8px;
+    display:flex;
+    gap:14px;
+    align-items:center;
+    box-shadow:0 8px 24px rgba(0,0,0,0.12);
+  }
+  .sprocket{
+    width:24px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    justify-content:center;
+    align-items:center;
+  }
+  .hole{ width:8px; height:8px; background:rgba(255,255,255,0.12); border-radius:2px; box-shadow:inset 0 1px 0 rgba(0,0,0,0.2) }
+
+  .film{
+    display:grid;
+    grid-template-columns:repeat(3, 160px);
+    grid-auto-rows:160px;
+    gap:4px;
+    background:linear-gradient(180deg,#1f1b1a, #2b2320);
+    padding:8px;
+    border-radius:6px;
+  }
+
+  .tile{
+    background-size:480px 480px; /* 3 cols x 160 */
+    background-repeat:no-repeat;
+    border-radius:6px;
+    cursor:grab;
+    box-shadow:0 6px 14px rgba(0,0,0,0.2);
+    border:2px solid rgba(255,255,255,0.02);
+    transform-origin:center;
+    user-select:none;
+  }
+
+  .revealFrame{
+    margin-top:14px;
+    display:none;
+    width:100%;
+    border-radius:10px;
+    padding:14px;
+    background:linear-gradient(180deg,#fff8f2, #fff2e6);
+    box-shadow:0 12px 30px rgba(0,0,0,0.06);
+  }
+
+  .photoFilm{
+    border:10px solid #1e1512;
+    padding:8px;
+    border-radius:8px;
+    background: #2b1f1a;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+  .photoFilm img{
+    display:block;
+    max-width:100%;
+    width:520px;
+    height:auto;
+    filter: sepia(0.25) contrast(0.95) saturate(0.85);
+    border-radius:6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transform: rotate(-0.3deg);
+  }
+
+  /* gallery polaroids */
+  #gallery{ display:none; margin-top:16px }
+  .polaroid{
+    background: #fff;
+    padding:10px 10px 18px;
+    width:180px; border-radius:8px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.12);
+    text-align:center; margin:8px;
+    font-family:'Caveat', cursive;
+    color:var(--brown);
+  }
+  .polaroid img{ width:100%; height:120px; object-fit:cover; border-radius:4px; display:block; margin-bottom:8px; filter: sepia(0.2) contrast(0.95) }
+
+  /* small controls */
+  .controls{ display:flex; gap:10px; margin-top:12px }
+  button.small{ padding:8px 10px; border-radius:8px; border:none; cursor:pointer; background:var(--accent); color:#fff; font-weight:700 }
+
+  /* confetti canvas */
+  canvas#confetti{ position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:2000; display:none; }
+
+  @media (max-width:820px){
+    .film{ grid-template-columns:repeat(2, 42vw); grid-auto-rows:42vw; }
+    .tile{ min-height:42vw; min-width:42vw; background-size: calc(42vw * 3) calc(42vw * 3) }
+    .photoFilm img{ width:100%; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>To my babyyyy</h1>
+        <div style="font-size:13px;color:var(--muted)"></div>
+      </header>
+
+      <div id="countdownBox">
+        <div id="countdown">Loading...</div>
+        <p class="small">When it reaches 00:00:00 the surprise unlocks ✨</p>
+
+        <div id="happy">
+          <h2 style="margin:0;color:var(--accent)">🎉 Happy Birthday Shekhar baby! 🎉</h2>
+          <button id="unlockBtn">Touch me pleaseee 💌</button>
+        </div>
+      </div>
+
+      <!-- Puzzle Section -->
+      <div id="puzzleArea" class="card">
+        <div class="film-wrap">
+          <div class="film-frame">
+            <div class="sprocket">
+              <div class="hole"></div>
+              <div class="hole"></div>
+              <div class="hole"></div>
+            </div>
+
+            <div id="film" class="film" aria-label="photo puzzle area"></div>
+
+            <div class="sprocket">
+              <div class="hole"></div>
+              <div class="hole"></div>
+              <div class="hole"></div>
+            </div>
+          </div>
+
+          <div style="flex:1; min-width:220px;">
+            <h3 style="margin-top:0;color:var(--brown)">Solve me cutie</h3>
+            <p class="small">Drag the tiles and look at my "kalakaari"</p>
+            <div class="controls">
+              <button id="shuffleBtn" class="small">Shuffle</button>
+              <button id="showFullBtn" class="small">Preview (hidden)</button>
+            </div>
+
+            <div style="margin-top:14px;">
+              <div id="solvedNote" class="small" style="display:none; color:var(--brown)">Picture solved! View below.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="reveal" class="revealFrame">
+          <div class="photoFilm">
+            <img id="finalPhoto" src="4.png" alt="revealed photo">
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center; justify-content:center">
+            <button id="viewGalleryBtn" class="small">dekh mera naya boyfriend 📸</button>
+            <button id="muteBtn" class="small">Mute 🔈</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gallery -->
+      <div id="gallery" class="card">
+        <h3 style="margin-top:0;color:var(--brown)">i wanna be with you always..... </h3>
+        <div id="polaroids" style="display:flex;flex-wrap:wrap; gap:12px; margin-top:12px"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+  <audio id="bgSong" src="bgm.mp3" preload="auto"></audio>
+
+<script>
+/* ================== Configuration - edit these ================== */
+/* birthdayDate in ISO format (local) */
+const birthdayDate = "2025-09-18T00:00:00";
+
+/* puzzle image (will also be the revealed photo) */
+const puzzleSrc = "4.png";
+
+/* gallery images (list your filenames) */
+const galleryImages = ["1.jpeg","5.jpeg","7.jpeg","6.jpeg"];
+
+/* puzzle grid size: 3 => 3x3, 4 => 4x4 (adjust CSS background-size if you change) */
+const GRID = 3;
+/* ================================================================= */
+
+const countdownEl = document.getElementById('countdown');
+const happy = document.getElementById('happy');
+const unlockBtn = document.getElementById('unlockBtn');
+const puzzleArea = document.getElementById('puzzleArea');
+const film = document.getElementById('film');
+const shuffleBtn = document.getElementById('shuffleBtn');
+const solvedNote = document.getElementById('solvedNote');
+const reveal = document.getElementById('reveal');
+const finalPhoto = document.getElementById('finalPhoto');
+const viewGalleryBtn = document.getElementById('viewGalleryBtn');
+const galleryEl = document.getElementById('gallery');
+const polaroids = document.getElementById('polaroids');
+const confettiCanvas = document.getElementById('confetti');
+const bgSong = document.getElementById('bgSong');
+const muteBtn = document.getElementById('muteBtn');
+const showFullBtn = document.getElementById('showFullBtn');
+
+confettiCanvas.width = window.innerWidth;
+confettiCanvas.height = window.innerHeight;
+const ctx = confettiCanvas.getContext('2d');
+let confettiAnim = null;
+
+/* mute toggle */
+let muted = false;
+muteBtn.addEventListener('click', () => {
+  muted = !muted;
+  bgSong.muted = muted;
+  muteBtn.textContent = muted ? 'Unmute 🔇' : 'Mute 🔈';
+});
+
+/* Countdown */
+const target = new Date(birthdayDate).getTime();
+let countdownTimer = setInterval(()=> {
+  const now = Date.now();
+  const diff = target - now;
+  if(diff <= 0){
+    clearInterval(countdownTimer);
+    countdownEl.textContent = "00d 00h 00m 00s";
+    onCountdownEnd();
+  } else {
+    const days = Math.floor(diff/(1000*60*60*24));
+    const hours = Math.floor((diff % (1000*60*60*24))/(1000*60*60));
+    const mins = Math.floor((diff % (1000*60*60))/(1000*60));
+    const secs = Math.floor((diff % (1000*60))/1000);
+    countdownEl.textContent = `${pad(days)}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+  }
+}, 1000);
+
+function pad(n){ return String(n).padStart(2,'0') }
+
+function onCountdownEnd(){
+  happy.style.display = 'block';
+  // try autoplay
+  bgSong.play().catch(()=>{/* may be blocked until user interacts */});
+  startConfetti(120);
+}
+
+/* when unlock clicked -> show puzzle */
+unlockBtn.addEventListener('click', ()=> {
+  document.getElementById('countdownBox').style.display = 'none';
+  puzzleArea.style.display = 'block';
+  initPuzzle();
+  // attempt to play song (if autoplay was blocked earlier)
+  bgSong.play().catch(()=>{/* will play on user interaction */});
+});
+
+/* ========== Puzzle generation ========== */
+let tiles = [];
+let solved = false;
+
+/* create and render tiles */
+function initPuzzle(){
+  film.innerHTML = '';
+  reveal.style.display = 'none';
+  solved = false;
+  solvedNote.style.display = 'none';
+  finalPhoto.src = puzzleSrc;
+
+  // compute tile size and background-size
+  // We'll treat the puzzle image as GRID x GRID tiles.
+  const tileCount = GRID * GRID;
+
+  for(let r=0;r<GRID;r++){
+    for(let c=0;c<GRID;c++){
+      const idx = r*GRID + c;
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.draggable = true;
+      tile.dataset.index = idx; // correct index
+      // background position: negative offsets
+      tile.style.backgroundImage = `url("${puzzleSrc}")`;
+      // target background-size depends on CSS values: for desktop we used 480px 480px (3*160)
+      // instead of hardcoding, set background-size in px relative to computed size:
+      const baseSize = GRID * 160; // default grid cell size
+      tile.style.backgroundSize = `${GRID * 160}px ${GRID * 160}px`;
+      tile.style.backgroundPosition = `-${c * 160}px -${r * 160}px`;
+      tile.style.width = '160px';
+      tile.style.height = '160px';
+      tile.style.display = 'block';
+      film.appendChild(tile);
+      tiles.push(tile);
+    }
+  }
+
+  // shuffle visually by randomizing children order
+  shuffleChildren(film);
+
+  // drag and drop
+  let dragged = null;
+  film.addEventListener('dragstart', e => {
+    if(e.target.classList.contains('tile')){
+      dragged = e.target;
+      e.dataTransfer.effectAllowed = 'move';
+    }
+  });
+  film.addEventListener('dragover', e => {
+    e.preventDefault();
+  });
+  film.addEventListener('drop', e => {
+    e.preventDefault();
+    if(!e.target.classList.contains('tile') || !dragged) return;
+    const children = Array.from(film.children);
+    const draggedIndex = children.indexOf(dragged);
+    const targetIndex = children.indexOf(e.target);
+    if(draggedIndex > targetIndex) film.insertBefore(dragged, e.target);
+    else film.insertBefore(dragged, e.target.nextSibling);
+    checkSolved();
+  });
+}
+
+/* shuffle button */
+shuffleBtn.addEventListener('click', ()=> {
+  shuffleChildren(film);
+  solved = false;
+  solvedNote.style.display = 'none';
+  reveal.style.display = 'none';
+});
+
+/* small preview (hidden by default) - you can enable if testing */
+showFullBtn.addEventListener('click', ()=> {
+  finalPhoto.src = puzzleSrc;
+  reveal.style.display = 'block';
+});
+
+/* check ordering */
+function checkSolved(){
+  const children = Array.from(film.children);
+  const ok = children.every((child, i) => Number(child.dataset.index) === i);
+  if(ok && !solved){
+    solved = true;
+    onSolved();
+  }
+}
+
+function onSolved(){
+  solvedNote.style.display = 'block';
+  // show reveal (film print)
+  reveal.style.display = 'block';
+  // confetti & music
+  startConfetti(200);
+  bgSong.play().catch(()=>{/* may require user interaction */});
+}
+
+/* ========== Gallery ========== */
+viewGalleryBtn.addEventListener('click', ()=> {
+  puzzleArea.style.display = 'none';
+  galleryEl.style.display = 'block';
+  renderGallery();
+});
+
+function renderGallery(){
+  polaroids.innerHTML = '';
+  galleryImages.forEach((src,i)=>{
+    const card = document.createElement('div');
+    card.className = 'polaroid';
+    const img = document.createElement('img');
+    img.src = src;
+    const caption = document.createElement('div');
+    caption.textContent = `Memory ${i+1}`;
+    card.appendChild(img);
+    card.appendChild(caption);
+    polaroids.appendChild(card);
+  });
+}
+
+/* ========== Confetti ========== */
+let confettis = [];
+function ConfettiPiece(x,y){
+  this.x=x; this.y=y; this.s = Math.random()*9+4; this.c = `hsl(${Math.random()*50+10},70%,45%)`; this.v = Math.random()*3+2; this.r = Math.random()*0.4-0.2;
+  this.update = function(){ this.y += this.v; this.x += Math.sin(this.y/20)+this.r; if(this.y>confettiCanvas.height) this.y = -10; };
+  this.draw = function(){ ctx.fillStyle=this.c; ctx.fillRect(this.x,this.y,this.s,this.s/2); };
+}
+function startConfetti(count=120){
+  confettiCanvas.style.display = 'block';
+  confettis = [];
+  for(let i=0;i<count;i++) confettis.push(new ConfettiPiece(Math.random()*confettiCanvas.width, Math.random()*confettiCanvas.height));
+  if(confettiAnim) cancelAnimationFrame(confettiAnim);
+  (function loop(){
+    ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    confettis.forEach(c=>{ c.update(); c.draw(); });
+    confettiAnim = requestAnimationFrame(loop);
+  })();
+  // auto stop after 20s
+  setTimeout(()=>{ if(confettiAnim) cancelAnimationFrame(confettiAnim); confettiCanvas.style.display='none'; }, 20000);
+}
+
+/* ========== Utilities ========== */
+function shuffleChildren(container){
+  const arr = Array.from(container.children);
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    container.appendChild(arr[j]);
+    arr.splice(j,1);
+  }
+}
+
+/* very simple array shuffle (not used for DOM) */
+function shuffleArray(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a; }
+
+/* responsive adjustments for tile sizes if viewport small */
+function adaptTileSizes(){
+  const isSmall = window.innerWidth < 820;
+  const tiles = document.querySelectorAll('.tile');
+  tiles.forEach(t=>{
+    if(isSmall){
+      const vw = Math.min(window.innerWidth*0.42, 220);
+      t.style.width = `${vw}px`;
+      t.style.height = `${vw}px`;
+      // background-size should be GRID * vw
+      t.style.backgroundSize = `${GRID * vw}px ${GRID * vw}px`;
+      // compute position from dataset.index
+      const idx = Number(t.dataset.index);
+      const r = Math.floor(idx/GRID), c = idx % GRID;
+      t.style.backgroundPosition = `-${c * vw}px -${r * vw}px`;
+    } else {
+      t.style.width = '160px';
+      t.style.height = '160px';
+      t.style.backgroundSize = `${GRID * 160}px ${GRID * 160}px`;
+      const idx = Number(t.dataset.index);
+      const r = Math.floor(idx/GRID), c = idx % GRID;
+      t.style.backgroundPosition = `-${c * 160}px -${r * 160}px`;
+    }
+  });
+}
+
+/* when window resizes, adapt */
+window.addEventListener('resize', ()=>{
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+  adaptTileSizes();
+});
+
+/* load puzzle src into finalPhoto and preload gallery */
+finalPhoto.src = puzzleSrc;
+galleryImages.forEach(s=>{ const i=new Image(); i.src=s; });
+
+/* initial canvas size */
+confettiCanvas.width = window.innerWidth;
+confettiCanvas.height = window.innerHeight;
+
+/* NOTE: Browsers often block autoplay of audio. We attempt to play at countdown end.
+   If playback is blocked, clicking unlock or any button (e.g. Mute) will allow audio to start.
+*/
+
+/* For quick testing: if you want to bypass the countdown during dev, uncomment below */
+// document.getElementById('countdownBox').style.display='none'; puzzleArea.style.display='block'; initPuzzle();
+
+</script>
+</body>
+</html>
+
